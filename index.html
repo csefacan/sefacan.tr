@@ -1640,6 +1640,7 @@
     let isBusy = false;
     let lastSentAt = 0;
     let sessionMsgCount = 0;
+    let chatHistory = [];
 
     function updateCharCounter() {
       const len = input.value.length;
@@ -1746,25 +1747,36 @@
       flashUnits(preset.units, 900);
       setBusSpeed(1.9);
 
-      // Yerel önbellekten (L1/L3 Cache) anlık yanıt — API çağrısı yapılmaz
+      // Yerel önbellekten (L1/L3 Cache) anlık yanıt — API çağrısı yapılmaz (0 maliyet)
       setTimeout(() => {
         setBusSpeed(1);
         appendMessage('ai', preset.text, preset.cards);
+        chatHistory.push({ role: 'user', text: promptText });
+        chatHistory.push({ role: 'model', text: preset.text });
+        if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
       }, 240);
     }
 
-    function getMockResponse(q) {
+    function pickUnitsForQuery(q) {
       const lower = q.toLowerCase();
-      if (lower.includes('proje') || lower.includes('portföy')) return QUICK_ANSWERS.projects;
-      if (lower.includes('teknoloji') || lower.includes('yetkin')) return QUICK_ANSWERS.skills;
-      if (lower.includes('iletişim') || lower.includes('ulaş') || lower.includes('mail')) return QUICK_ANSWERS.contact;
-      return {
-        units: ['npu', 'cache', 'ctrl'],
-        text: 'Bu serbest soru canlı ortamda yapay zeka ajanına (API) iletilecek. Şu an tasarım prototipi aşamasındayız; bilgi bankası ve API bağlandığında Sefa hakkındaki tüm özgün sorulara canlı yanıt vereceğim.'
-      };
+      if (lower.includes('proje') || lower.includes('portföy') || lower.includes('github')) return ['nvme', 'ram', 'npu'];
+      if (lower.includes('teknoloji') || lower.includes('linux') || lower.includes('python') || lower.includes('c#')) return ['alu', 'npu', 'cache'];
+      if (lower.includes('iletişim') || lower.includes('mail') || lower.includes('linkedin')) return ['ctrl', 'ram'];
+      return ['npu', 'cache', 'ctrl'];
     }
 
-    function handleUserMessage(rawText) {
+    function pickCardsForQuery(q) {
+      const lower = q.toLowerCase();
+      if (lower.includes('proje') || lower.includes('portföy')) {
+        return [{ title: 'Tüm 6 Projeyi Gör', desc: 'Projeleri sağ panelde incele.', action: 'Sağ panelde aç →', panel: 'projects' }];
+      }
+      if (lower.includes('iletişim') || lower.includes('ulaş') || lower.includes('mail')) {
+        return [{ title: 'İletişim Kanalları', desc: 'E-posta ve sosyal bağlantılar.', action: 'Sağ panelde aç →', panel: 'contact' }];
+      }
+      return null;
+    }
+
+    async function handleUserMessage(rawText) {
       if (isBusy) return;
 
       const text = sanitizeUserInput(rawText);
@@ -1797,18 +1809,52 @@
       document.body.classList.add('thinking');
       statusText.textContent = 'Ajan yanıt hazırlıyor...';
       setBusSpeed(2.6);
+      flashUnits(pickUnitsForQuery(text), 1800);
 
-      const resp = getMockResponse(text);
-      flashUnits(resp.units, 1400);
+      // Lokal file:// önizlemesi kontrolü
+      if (window.location.protocol === 'file:') {
+        setTimeout(() => {
+          isBusy = false;
+          sendBtn.disabled = false;
+          document.body.classList.remove('thinking');
+          statusText.textContent = 'Ajan çevrimiçi';
+          setBusSpeed(1);
+          appendMessage('ai', 'Canlı yapay zeka ajanı Cloudflare Pages (/api/chat) üzerinde çalışır. Lokal dosya önizlemesinde üstteki 2x2 hızlı soru kartlarını anlık olarak test edebilirsin.');
+        }, 450);
+        return;
+      }
 
-      setTimeout(() => {
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: text,
+            history: chatHistory.slice(-6)
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        const replyText = res.ok && data.reply
+          ? data.reply
+          : (data.error || 'Ajan şu an yanıt veremedi. Lütfen biraz sonra tekrar dene veya mail@sefacan.tr adresine yaz.');
+
+        appendMessage('ai', replyText, res.ok ? pickCardsForQuery(text) : null);
+
+        if (res.ok && data.reply) {
+          chatHistory.push({ role: 'user', text });
+          chatHistory.push({ role: 'model', text: data.reply });
+          if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
+        }
+      } catch {
+        appendMessage('ai', 'Sunucuya bağlanılamadı. İnternet bağlantını kontrol edip tekrar deneyebilir veya mail@sefacan.tr üzerinden ulaşabilirsin.');
+      } finally {
         isBusy = false;
         sendBtn.disabled = false;
         document.body.classList.remove('thinking');
         statusText.textContent = 'Ajan çevrimiçi';
         setBusSpeed(1);
-        appendMessage('ai', resp.text, resp.cards);
-      }, 850);
+      }
     }
 
     sendBtn.addEventListener('click', () => handleUserMessage(input.value));
@@ -1843,6 +1889,7 @@
     clearBtn.addEventListener('click', () => {
       messagesEl.replaceChildren();
       sessionMsgCount = 0;
+      chatHistory = [];
       chatCore.classList.remove('has-messages');
       coreSection.classList.remove('chat-active', 'show-chips');
       toggleChipsBtn.classList.remove('active');

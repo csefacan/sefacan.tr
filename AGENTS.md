@@ -66,9 +66,9 @@ Bu dosya, **sefacan.tr** projesi üzerinde çalışan yapay zeka ajanları için
 - Ajan yalnızca Sefa Can hakkında tanımlanan yapılandırılmış bilgi bankasından (Markdown/JSON: biyografi, eğitim, deneyim, projeler, yetkinlikler, SSS) beslenecektir.
 - Bilmediği veya kapsam dışı konularda halüsinasyon üretmeden nazikçe `mail@sefacan.tr` / iletişim kanallarına yönlendirecektir.
 
-### Backend / Serverless Katmanı (Planlanan)
-- API anahtarları **kesinlikle frontend kodunda bulunmayacaktır**.
-- İnce bir serverless proxy (Cloudflare Workers / Vercel Functions vb.) üzerinden seçilecek LLM API'sine (Gemini, OpenAI veya Anthropic) bağlanacaktır.
+### Backend / Serverless Katmanı (Uygulandı)
+- API anahtarları **kesinlikle frontend kodunda bulunmaz**; Cloudflare Pages ortam değişkeninde (`GEMINI_API_KEY` secret) saklanır.
+- Cloudflare Pages Functions (`functions/api/chat.js`) üzerinden Google Gemini API (`gemini-2.5-flash`) ile haberleşir.
 
 ---
 
@@ -83,9 +83,9 @@ Bu dosya, **sefacan.tr** projesi üzerinde çalışan yapay zeka ajanları için
   - Null byte (`\u0000`), gizli kontrol karakterleri ve Unicode BiDi spoofing karakterleri temizlenir (`sanitizeUserInput`).
   - Gönderimler arası `1.2 sn` cooldown, eşzamanlı istek kilidi (`isBusy`) ve oturum başına **30 mesaj** sınırı.
 
-### Sunucu Tarafı (Backend Aşamasında Zorunlu)
-- İstemci tarafındaki tüm karakter, satır ve hız sınırları API katmanında da aynen doğrulanmalıdır.
-- IP bazlı rate limiting, CORS kısıtlaması (yalnızca `sefacan.tr`) ve prompt injection'a karşı sistem kuralları uygulanmalıdır.
+### Sunucu Tarafı (Uygulandı — `functions/api/chat.js` & `_headers`)
+- İstemci tarafındaki karakter (500), satır (6) ve girdi temizleme kuralları sunucu tarafında da doğrulanır.
+- IP bazlı rate limiting (`CF-Connecting-IP`, 12 istek/dk), Origin/CORS kısıtlaması (`sefacan.tr`, `*.pages.dev`, `localhost`), `x-goog-api-key` header izolasyonu, prompt injection korumalı sistem talimatı ve HTTP güvenlik başlıkları (`_headers`) uygulanmıştır.
 
 ---
 
@@ -93,9 +93,13 @@ Bu dosya, **sefacan.tr** projesi üzerinde çalışan yapay zeka ajanları için
 ```text
 c:\Apps\sefacan.tr\
 ├── AGENTS.md                   # Yapay zeka ajanları için proje & tasarım kuralları (bu dosya)
-├── index.html                  # Ana arayüz (tasarım prototipi + güvenlik katmanı + hazır yanıtlar)
+├── index.html                  # Ana arayüz (minimalist tasarım + güvenlik katmanı + hazır yanıtlar + /api/chat bağlantısı)
+├── _headers                    # Cloudflare Pages HTTP güvenlik başlıkları
+├── functions/
+│   └── api/
+│       └── chat.js             # Cloudflare Pages Function (Gemini 2.5 Flash proxy + rate limit + CORS)
 ├── knowledge/
-│   └── sefa-profile.md         # Yapay zeka ajanının besleneceği kişisel bilgi bankası ve system prompt
+│   └── sefa-profile.md         # Yapay zeka ajanının kişisel bilgi bankası referansı ve system prompt
 ├── assets/
 │   └── motherboard-city.jpg    # Monokrom anakart makro arka plan görseli
 ├── backups/
@@ -108,5 +112,5 @@ c:\Apps\sefacan.tr\
 ## 6. Yol Haritası
 - [x] **Faz 1 — Tasarım & Arayüz Prototipi:** Minimalist siyah-gri tema, anakart arka planı, işlemci mimarisi SVG, elektrik mavisi veri akışı, 2x2 hızlı soru kartları, sağ drawer, footer ve istemci güvenliği.
 - [x] **Faz 2 — Kişisel Bilgi Bankası:** Sefa Can Çelik'in gerçek özgeçmiş, eğitim, Erasmus+, deneyim, 6 proje, sertifika ve sosyal profil (`linkedin.com/in/csefacan`, `github.com/csefacan`) verileri `knowledge/sefa-profile.md`, 2x2 hazır hızlı soru yanıtları ve sağ panellere eklendi.
-- [ ] **Faz 3 — Yapay Zeka Backend Entegrasyonu:** Serverless API proxy, LLM bağlantısı, streaming yanıtlar, sunucu tarafı rate limiting ve prompt injection koruması.
-- [ ] **Faz 4 — Test ve Yayınlama:** Gerçek işveren/ziyaretçi senaryolarıyla test ve `sefacan.tr` alan adına dağıtım.
+- [x] **Faz 3 — Yapay Zeka Backend Entegrasyonu:** Cloudflare Pages Function (`functions/api/chat.js`), Google Gemini API (`gemini-2.5-flash`) bağlantısı, IP bazlı rate limiting, CORS kısıtlaması, prompt injection koruması ve `_headers` güvenlik başlıkları tamamlandı.
+- [ ] **Faz 4 — Test ve Yayınlama:** GitHub + Cloudflare Pages dağıtımı, `GEMINI_API_KEY` secret tanımı, `sefacan.tr` domain bağlama ve canlı test.
