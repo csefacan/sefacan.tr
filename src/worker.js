@@ -46,7 +46,9 @@ async function loadAgentProfile(env) {
   // 1. Öncelik: Cloudflare KV (25 MB'a kadar zengin profil, 60 sn edge önbellekli)
   if (env.PROFILE_KV && typeof env.PROFILE_KV.get === 'function') {
     try {
-      const kvProfile = await env.PROFILE_KV.get('agent_profile', { cacheTtl: 60 });
+      const kvProfile =
+        (await env.PROFILE_KV.get('agent_profile', { cacheTtl: 60 })) ||
+        (await env.PROFILE_KV.get('AGENT_PROFILE', { cacheTtl: 60 }));
       if (kvProfile && kvProfile.trim()) {
         return kvProfile.trim();
       }
@@ -186,6 +188,12 @@ async function handleChatPost(request, env) {
   const apiKey = env.GEMINI_API_KEY;
   const agentProfile = await loadAgentProfile(env);
   if (!apiKey || !agentProfile) {
+    console.error(JSON.stringify({
+      event: 'config_missing',
+      hasApiKey: Boolean(apiKey),
+      hasKvBinding: Boolean(env.PROFILE_KV),
+      hasAgentProfile: Boolean(agentProfile)
+    }));
     return new Response(
       JSON.stringify({ error: 'Yapay zeka servisi henüz yapılandırılmadı. Lütfen mail@sefacan.tr üzerinden ulaşın.' }),
       { status: 503, headers }
