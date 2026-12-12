@@ -10,6 +10,7 @@ knowledge/
 *.key
 *.secret
 .wrangler/
+.wrangler.deploy.json
 
 # Dependencies & builds
 node_modules/

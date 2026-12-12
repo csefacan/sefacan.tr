@@ -67,7 +67,7 @@ Bu dosya, **sefacan.tr** projesi üzerinde çalışan yapay zeka ajanları için
 - Bilmediği veya kapsam dışı konularda halüsinasyon üretmeden nazikçe `mail@sefacan.tr` / iletişim kanallarına yönlendirecektir.
 
 ### Backend / Serverless Katmanı (Uygulandı)
-- API anahtarları ve kişisel ajan profili **kesinlikle frontend/public kodda bulunmaz**; Cloudflare Workers ortam değişkenlerinde (`GEMINI_API_KEY` ve `AGENT_PROFILE` secret) saklanır.
+- API anahtarları ve kişisel ajan profili **kesinlikle frontend/public kodda bulunmaz**; Cloudflare Workers üzerinde `GEMINI_API_KEY` (Secret) ve `PROFILE_KV` (Cloudflare KV Namespace, `agent_profile` anahtarı — 25 MB'a kadar; fallback olarak `AGENT_PROFILE` secret) kullanılır.
 - Cloudflare Workers + Static Assets (`wrangler.jsonc` & `src/worker.js`) üzerinden statik dosyaları yalnızca `public/` klasöründen sunar ve `/api/chat` isteklerini Google Gemini API (`gemini-3.5-flash-lite`) ile işler.
 
 ---
@@ -116,4 +116,4 @@ c:\Apps\sefacan.tr\
 - [x] **Faz 1 — Tasarım & Arayüz Prototipi:** Minimalist siyah-gri tema, anakart arka planı, işlemci mimarisi SVG, elektrik mavisi veri akışı, 2x2 hızlı soru kartları, sağ drawer, footer ve istemci güvenliği.
 - [x] **Faz 2 — Kişisel Bilgi Bankası:** Sefa Can Çelik'in gerçek özgeçmiş, eğitim, Erasmus+, deneyim, 6 proje, sertifika ve sosyal profil (`linkedin.com/in/csefacan`, `github.com/csefacan`) verileri `knowledge/sefa-profile.md`, 2x2 hazır hızlı soru yanıtları ve sağ panellere eklendi.
 - [x] **Faz 3 — Yapay Zeka Backend Entegrasyonu:** Cloudflare Pages Function (`functions/api/chat.js`), Google Gemini API (`gemini-3.5-flash-lite`) bağlantısı, IP bazlı rate limiting, CORS kısıtlaması, prompt injection koruması ve `_headers` güvenlik başlıkları tamamlandı.
-- [ ] **Faz 4 — Test ve Yayınlama:** GitHub + Cloudflare Pages dağıtımı, `GEMINI_API_KEY` secret tanımı, `sefacan.tr` domain bağlama ve canlı test.
+- [x] **Faz 4 — Test ve Yayınlama:** GitHub (`csefacan/sefacan.tr`) + Cloudflare Workers + Static Assets canlı yayını, `sefacan.tr` özel alan adı, HTTP güvenlik başlıkları ve canlı API + güvenlik testleri tamamlandı.

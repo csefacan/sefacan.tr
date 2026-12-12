@@ -29,11 +29,13 @@
 3. Tarayıcıda `http://localhost:8788` adresini açın.
 
 ## Canlı Yayın (Cloudflare Workers)
-- **Deploy command:** `npx wrangler deploy`
+- **Deploy command:** `node scripts/deploy.mjs` *(veya KV kullanılmıyorsa `npx wrangler deploy`)*
 - **Static Assets:** `./public` (yalnızca herkese açık dosyalar yayınlanır)
-- **Variables and Secrets (Secret):**
+- **Build Secret (Public repoda KV ID'yi gizli tutmak için):**
+  - `PROFILE_KV_ID` — Cloudflare KV Namespace ID'si (deploy sırasında `PROFILE_KV` binding'i olarak otomatik bağlanır; KV içinde `agent_profile` anahtarı okunur)
+- **Runtime Variables and Secrets (Secret):**
   - `GEMINI_API_KEY` — Google AI Studio API anahtarı
-  - `AGENT_PROFILE` — Ajanın sizi tanıtacağı kişisel bilgi bankası metni (Public repoda gizli tutulur)
+  - `AGENT_PROFILE` *(opsiyonel fallback)* — KV kullanılmıyorsa maks. 5 KB metin
   - `GEMINI_MODEL` *(opsiyonel)* — Varsayılan `gemini-3.5-flash-lite`
 
 ## İletişim
