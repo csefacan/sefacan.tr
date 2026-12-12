@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 
 const baseConfigPath = 'wrangler.jsonc';
 const tempConfigPath = '.wrangler.deploy.json';
-const kvId = (process.env.PROFILE_KV_ID || '').trim();
+const kvId = (process.env.PROFILE_KV_ID || process.env.PROFILE_KV || '').trim();
 const extraArgs = process.argv.slice(2);
 
 let configPathToUse = baseConfigPath;
