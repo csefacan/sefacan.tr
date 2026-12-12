@@ -66,9 +66,9 @@ API anahtarlarının tarayıcıda açığa çıkmaması için ince bir backend/s
 
 ### Güvenlik ve Maliyet Kontrolü
 - **Hazır Chiplerde Sıfır API Maliyeti:** En sık sorulan temel sorular (özgeçmiş, projeler, teknolojiler, iletişim) istemci tarafında hazır veriden yanıtlanır; böylece hem ziyaretçilerin büyük bölümü anlık yanıt alır hem de LLM API kotası korunur.
-- **Rate Limiting:** Kötüye kullanımı ve yüksek API faturalarını önlemek için serbest sorularda IP bazlı istek sınırı.
-- **Girdi/Çıktı Sınırları:** Maksimum mesaj uzunluğu ve oturum başına mesaj limiti.
-- **Prompt Injection Koruması:** Ajanın sadece Sefa Can hakkındaki soruları yanıtlamasını sağlayan sistem kuralları.
+- **XSS ve DOM Güvenliği (Uygulandı):** Sohbet mesajları ve kart bileşenleri `innerHTML` kullanmadan tamamen `textContent` + güvenli DOM oluşturma ile basılır; harici bağlantılar yalnızca `https:` / `http:` / `mailto:` protokol doğrulamasından (`isSafeExternalUrl`) geçirilerek `noopener,noreferrer` ile açılır; sayfada sıkı `Content-Security-Policy` (CSP) ve `Referrer-Policy` tanımlıdır.
+- **Girdi Temizleme ve Sınırlar (Uygulandı):** Maksimum **500 karakter** ve **6 satır** sınırı, görünmez kontrol karakterleri ve Unicode BiDi spoofing temizliği (`sanitizeUserInput`), 1.2 sn gönderim cooldown'u, eşzamanlı istek kilidi (`isBusy`) ve oturum başına 30 mesaj limiti.
+- **Sunucu Tarafı Koruma (Backend Aşamasında):** İstemci kontrollerine ek olarak API katmanında IP bazlı rate limiting, sunucu taraflı karakter/girdi doğrulaması, API anahtarı izolasyonu ve prompt injection'a karşı sistem kuralları uygulanacaktır.
 
 ---
 

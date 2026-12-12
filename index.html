@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>sefacan.tr — Kişisel Yapay Zeka Ajanı</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -383,7 +385,13 @@
       display: flex;
     }
 
-    .clear-btn {
+    .core-topbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topbar-btn {
       background: transparent;
       border: 1px solid var(--line);
       border-radius: 999px;
@@ -392,12 +400,18 @@
       font-size: 0.74rem;
       padding: 3px 10px;
       cursor: pointer;
-      transition: color 0.2s, border-color 0.2s;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
     }
 
-    .clear-btn:hover {
+    .topbar-btn:hover {
       color: var(--ink);
       border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .topbar-btn.active {
+      color: #000000;
+      background: #ffffff;
+      border-color: #ffffff;
     }
 
     /* Messages */
@@ -560,6 +574,27 @@
       transform: scale(1.03);
     }
 
+    .send-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .char-count {
+      font-family: var(--body);
+      font-size: 0.72rem;
+      color: var(--dim);
+      padding-right: 4px;
+      user-select: none;
+      display: none;
+      white-space: nowrap;
+    }
+
+    .char-count.visible { display: inline-block; }
+    .char-count.warn { color: #f59e0b; }
+    .char-count.limit { color: #ef4444; }
+
     /* Status line & Ethernet-style Activity LED */
     .status {
       display: flex;
@@ -585,32 +620,102 @@
       box-shadow: none;
     }
 
-    /* Quick Prompt Chips */
+    /* Quick Prompt Cards (2x2 modern grid, hides when chat starts) */
     .sugg {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 16px;
+      width: min(540px, 100%);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+      max-height: 220px;
+      opacity: 1;
+      transition: opacity 0.25s ease, max-height 0.3s ease, margin-top 0.3s ease;
+    }
+
+    .core.chat-active .sugg {
+      max-height: 0;
+      margin-top: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .core.chat-active.show-chips .sugg {
+      max-height: 220px;
+      margin-top: 14px;
+      opacity: 1;
+      overflow: visible;
+      pointer-events: auto;
     }
 
     .sugg button {
       font-family: var(--body);
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 500;
-      color: var(--ink);
-      background: #000000;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 7px 14px;
+      color: #d4d4d4;
+      background: rgba(14, 14, 14, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid #242424;
+      border-radius: 13px;
+      padding: 12px 14px;
       cursor: pointer;
-      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .sugg button .q-ic {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid #262626;
+      display: grid;
+      place-items: center;
+      color: var(--mute);
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .sugg button .q-ic svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .sugg button .q-text {
+      flex: 1;
+      line-height: 1.3;
+    }
+
+    .sugg button .q-arrow {
+      flex: none;
+      color: var(--dim);
+      font-size: 0.85rem;
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
     }
 
     .sugg button:hover {
-      border-color: #ffffff;
-      background: #141414;
+      color: #ffffff;
+      border-color: #4a4a4a;
+      background: rgba(24, 24, 24, 0.92);
       transform: translateY(-1px);
+    }
+
+    .sugg button:hover .q-ic {
+      color: #ffffff;
+      border-color: #3f3f3f;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .sugg button:hover .q-arrow {
+      opacity: 1;
+      transform: translateX(0);
+      color: #cfcfcf;
     }
 
     /* ================= RIGHT SLIDE-OVER DRAWER ================= */
@@ -790,7 +895,25 @@
       transition: color 0.2s;
     }
 
-    footer a:hover { color: #ffffff; }
+    footer a:hover,
+    footer a.active { color: #ffffff; }
+
+    .footer-left {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-sep {
+      color: var(--dim);
+      user-select: none;
+    }
+
+    .footer-mail {
+      color: #cfcfcf;
+      font-weight: 500;
+    }
 
     /* ================= RESPONSIVE & MOTION ================= */
     @media (max-width: 960px) {
@@ -803,6 +926,7 @@
       .btn.ic { padding: 0; width: 38px; justify-content: center; }
       .btn.ic .lb { display: none; }
       .core h1 { font-size: 1.9rem; }
+      .sugg { grid-template-columns: 1fr; }
       footer { justify-content: center; text-align: center; }
     }
 
@@ -822,7 +946,7 @@
     <nav aria-label="Ana menü">
       <!-- Sosyal & İletişim (Kendi logoları + hover'da marka renkleri) -->
       <div class="grp" role="group" aria-label="Sosyal bağlantılar">
-        <a class="btn ic btn-mail" href="mailto:merhaba@sefacan.tr" aria-label="E-posta">
+        <a class="btn ic btn-mail" href="mailto:mail@sefacan.tr" aria-label="E-posta">
           <svg class="brand-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="5" width="18" height="14" rx="2"/>
             <path d="m3 7 9 6 9-6"/>
@@ -866,7 +990,10 @@
       <div class="chat-core" id="chat-core">
         <div class="core-topbar">
           <span>Sefa Can · AI Ajanı</span>
-          <button class="clear-btn" id="clear-chat" type="button">Sohbeti temizle</button>
+          <div class="core-topbar-actions">
+            <button class="topbar-btn" id="toggle-chips" type="button">Hızlı sorular</button>
+            <button class="topbar-btn" id="clear-chat" type="button">Sohbeti temizle</button>
+          </div>
         </div>
 
         <div class="messages" id="messages"></div>
@@ -875,9 +1002,12 @@
           <textarea
             id="chat-input"
             rows="1"
+            maxlength="500"
+            autocomplete="off"
             aria-label="Sefa hakkında soru"
             placeholder="Örn. En son hangi projeyi yaptı?"
           ></textarea>
+          <span class="char-count" id="char-count" aria-live="polite">0/500</span>
           <button class="send-btn" id="send-btn" type="button" aria-label="Soruyu gönder">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12h14M13 6l6 6-6 6"/>
@@ -892,10 +1022,51 @@
       </div>
 
       <div class="sugg" id="chips">
-        <button type="button" data-quick="resume" data-prompt="Özgeçmişini özetler misin?">Özgeçmişini özetle</button>
-        <button type="button" data-quick="projects" data-prompt="Hangi projeler üzerinde çalıştı?">Hangi projeler üzerinde çalıştı?</button>
-        <button type="button" data-quick="skills" data-prompt="Hangi teknolojileri biliyor?">Hangi teknolojileri biliyor?</button>
-        <button type="button" data-quick="contact" data-prompt="Onunla nasıl iletişime geçerim?">Onunla nasıl iletişime geçerim?</button>
+        <button type="button" data-quick="resume" data-prompt="Özgeçmişini özetler misin?">
+          <span class="q-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <path d="M14 2v6h6M8 13h8M8 17h5"/>
+            </svg>
+          </span>
+          <span class="q-text">Özgeçmişini özetle</span>
+          <span class="q-arrow" aria-hidden="true">&rarr;</span>
+        </button>
+
+        <button type="button" data-quick="projects" data-prompt="Projelerini gösterir misin?">
+          <span class="q-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </span>
+          <span class="q-text">Projelerini göster</span>
+          <span class="q-arrow" aria-hidden="true">&rarr;</span>
+        </button>
+
+        <button type="button" data-quick="skills" data-prompt="Hangi teknolojileri biliyor?">
+          <span class="q-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="7" width="10" height="10" rx="2"/>
+              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>
+            </svg>
+          </span>
+          <span class="q-text">Hangi teknolojileri biliyor?</span>
+          <span class="q-arrow" aria-hidden="true">&rarr;</span>
+        </button>
+
+        <button type="button" data-quick="contact" data-prompt="Nasıl iletişime geçerim?">
+          <span class="q-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <path d="m3 7 9 6 9-6"/>
+            </svg>
+          </span>
+          <span class="q-text">Nasıl iletişime geçerim?</span>
+          <span class="q-arrow" aria-hidden="true">&rarr;</span>
+        </button>
       </div>
     </section>
   </main>
@@ -918,7 +1089,11 @@
 
   <!-- FOOTER (Referans stil) -->
   <footer>
-    <span>&copy; 2026 Sefa Can. Tüm hakları saklıdır.</span>
+    <div class="footer-left">
+      <span>&copy; 2026 Sefa Can.</span>
+      <span class="footer-sep">&middot;</span>
+      <a class="footer-mail" href="mailto:mail@sefacan.tr">mail@sefacan.tr</a>
+    </div>
     <nav aria-label="Alt menü">
       <a href="#" data-panel="privacy">Gizlilik ve KVKK</a>
       <a href="#" data-panel="cookies">Çerez tercihleri</a>
@@ -1236,7 +1411,7 @@
           </div>
           <div class="project-item">
             <h4>E-posta</h4>
-            <p>merhaba@sefacan.tr</p>
+            <p>mail@sefacan.tr</p>
           </div>
           <div class="project-item">
             <h4>LinkedIn & GitHub</h4>
@@ -1266,9 +1441,12 @@
       }
     };
 
+    let activePanelKey = null;
+
     function openPanel(key) {
       const data = PANELS[key];
       if (!data) return;
+      activePanelKey = key;
       drawerTitle.textContent = data.title;
       drawerBadge.textContent = data.badge;
       drawerBody.innerHTML = data.html;
@@ -1276,6 +1454,10 @@
       drawer.classList.add('open');
       drawer.setAttribute('aria-hidden', 'false');
       document.body.classList.add('drawer-open');
+
+      document.querySelectorAll('[data-panel]').forEach((el) => {
+        el.classList.toggle('active', el.dataset.panel === key);
+      });
 
       setTimeout(buildArchitecture, 360);
 
@@ -1289,58 +1471,133 @@
     }
 
     function closePanel() {
+      activePanelKey = null;
       drawer.classList.remove('open');
       drawer.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('drawer-open');
+      document.querySelectorAll('[data-panel]').forEach((el) => el.classList.remove('active'));
       setTimeout(buildArchitecture, 360);
     }
 
     document.querySelectorAll('[data-panel]').forEach((trigger) => {
       trigger.addEventListener('click', (e) => {
         e.preventDefault();
-        openPanel(trigger.dataset.panel);
+        const key = trigger.dataset.panel;
+        if (drawer.classList.contains('open') && activePanelKey === key) {
+          closePanel();
+        } else {
+          openPanel(key);
+        }
       });
     });
 
     drawerClose.addEventListener('click', closePanel);
 
     /* =========================================================================
-       3. INTERACTIVE CHAT & QUICK CHIPS
+       3. SECURITY HELPERS & INTERACTIVE CHAT (XSS, Input Length, Rate Cooldown)
        ========================================================================= */
+    const SECURITY_LIMITS = Object.freeze({
+      MAX_CHARS: 500,
+      WARN_CHARS: 380,
+      MAX_LINES: 6,
+      COOLDOWN_MS: 1200,
+      MAX_SESSION_MSGS: 30
+    });
+
+    function sanitizeUserInput(raw) {
+      if (typeof raw !== 'string') return '';
+      // Kontrol karakterleri (null byte vb.) ve Unicode BiDi spoofing karakterlerini temizle
+      let clean = raw
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+        .replace(/[\u202A-\u202E\u2066-\u2069]/g, '')
+        .replace(/\r\n?/g, '\n')
+        .replace(/\n{3,}/g, '\n\n');
+
+      // Satır sayısı sınırı
+      const lines = clean.split('\n');
+      if (lines.length > SECURITY_LIMITS.MAX_LINES) {
+        clean = lines.slice(0, SECURITY_LIMITS.MAX_LINES).join('\n');
+      }
+
+      clean = clean.trim();
+      if (clean.length > SECURITY_LIMITS.MAX_CHARS) {
+        clean = clean.slice(0, SECURITY_LIMITS.MAX_CHARS);
+      }
+      return clean;
+    }
+
+    function isSafeExternalUrl(rawUrl) {
+      if (typeof rawUrl !== 'string') return false;
+      try {
+        const parsed = new URL(rawUrl, window.location.origin);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'mailto:';
+      } catch {
+        return false;
+      }
+    }
+
     const coreSection = document.getElementById('core');
     const input = document.getElementById('chat-input');
+    const charCountEl = document.getElementById('char-count');
     const sendBtn = document.getElementById('send-btn');
     const messagesEl = document.getElementById('messages');
     const clearBtn = document.getElementById('clear-chat');
+    const toggleChipsBtn = document.getElementById('toggle-chips');
     const statusText = document.getElementById('status-text');
+
+    let isBusy = false;
+    let lastSentAt = 0;
+    let sessionMsgCount = 0;
+
+    function updateCharCounter() {
+      const len = input.value.length;
+      charCountEl.textContent = `${len}/${SECURITY_LIMITS.MAX_CHARS}`;
+      charCountEl.classList.toggle('visible', len >= SECURITY_LIMITS.WARN_CHARS);
+      charCountEl.classList.toggle('warn', len >= SECURITY_LIMITS.WARN_CHARS && len < SECURITY_LIMITS.MAX_CHARS);
+      charCountEl.classList.toggle('limit', len >= SECURITY_LIMITS.MAX_CHARS);
+    }
 
     function appendMessage(role, text, cards = null) {
       coreSection.classList.add('chat-active');
       chatCore.classList.add('has-messages');
 
       const wrap = document.createElement('div');
-      wrap.className = `msg ${role}`;
+      wrap.className = `msg ${role === 'user' ? 'user' : 'ai'}`;
 
       const bubble = document.createElement('div');
       bubble.className = 'bubble';
-      bubble.textContent = text;
+      // textContent kullanımı: tüm HTML/script ifadeleri düz metin olarak işlenir (XSS koruması)
+      bubble.textContent = String(text ?? '');
       wrap.appendChild(bubble);
 
-      if (cards && cards.length) {
+      if (Array.isArray(cards) && cards.length) {
         const grid = document.createElement('div');
         grid.className = 'chat-cards';
         cards.forEach((c) => {
           const card = document.createElement('button');
           card.type = 'button';
           card.className = 'mini-card';
-          card.innerHTML = `
-            <div class="mini-card-title">${c.title}</div>
-            <div class="mini-card-desc">${c.desc}</div>
-            <div class="mini-card-action">${c.action}</div>
-          `;
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'mini-card-title';
+          titleEl.textContent = String(c.title ?? '');
+
+          const descEl = document.createElement('div');
+          descEl.className = 'mini-card-desc';
+          descEl.textContent = String(c.desc ?? '');
+
+          const actionEl = document.createElement('div');
+          actionEl.className = 'mini-card-action';
+          actionEl.textContent = String(c.action ?? '');
+
+          card.append(titleEl, descEl, actionEl);
           card.addEventListener('click', () => {
-            if (c.panel) openPanel(c.panel);
-            if (c.href) window.open(c.href, '_blank', 'noopener');
+            if (c.panel && Object.prototype.hasOwnProperty.call(PANELS, c.panel)) {
+              openPanel(c.panel);
+            }
+            if (c.href && isSafeExternalUrl(c.href)) {
+              window.open(c.href, '_blank', 'noopener,noreferrer');
+            }
           });
           grid.appendChild(card);
         });
@@ -1389,6 +1646,10 @@
       const preset = QUICK_ANSWERS[quickKey];
       if (!preset) return handleUserMessage(promptText);
 
+      // Seçim yapılınca hızlı soru panelini tekrar gizle
+      coreSection.classList.remove('show-chips');
+      toggleChipsBtn.classList.remove('active');
+
       appendMessage('user', promptText);
       flashUnits(preset.units, 900);
       setBusSpeed(1.9);
@@ -1412,12 +1673,34 @@
     }
 
     function handleUserMessage(rawText) {
-      const text = rawText.trim();
+      if (isBusy) return;
+
+      const text = sanitizeUserInput(rawText);
       if (!text) return;
+
+      const now = Date.now();
+      if (now - lastSentAt < SECURITY_LIMITS.COOLDOWN_MS) {
+        statusText.textContent = 'Lütfen yeni mesaj için kısa bir an bekle.';
+        setTimeout(() => {
+          if (!isBusy) statusText.textContent = 'Ajan çevrimiçi';
+        }, 1200);
+        return;
+      }
+
+      if (sessionMsgCount >= SECURITY_LIMITS.MAX_SESSION_MSGS) {
+        appendMessage('ai', 'Oturum mesaj sınırına (30 mesaj) ulaşıldı. Devam etmek için üstteki "Sohbeti temizle" butonunu kullanabilirsin.');
+        return;
+      }
+
+      lastSentAt = now;
+      sessionMsgCount += 1;
+      isBusy = true;
+      sendBtn.disabled = true;
 
       appendMessage('user', text);
       input.value = '';
       input.style.height = 'auto';
+      updateCharCounter();
 
       document.body.classList.add('thinking');
       statusText.textContent = 'Ajan yanıt hazırlıyor...';
@@ -1427,6 +1710,8 @@
       flashUnits(resp.units, 1400);
 
       setTimeout(() => {
+        isBusy = false;
+        sendBtn.disabled = false;
         document.body.classList.remove('thinking');
         statusText.textContent = 'Ajan çevrimiçi';
         setBusSpeed(1);
@@ -1444,8 +1729,12 @@
     });
 
     input.addEventListener('input', () => {
+      if (input.value.length > SECURITY_LIMITS.MAX_CHARS) {
+        input.value = input.value.slice(0, SECURITY_LIMITS.MAX_CHARS);
+      }
       input.style.height = 'auto';
-      input.style.height = Math.min(input.scrollHeight, 100) + 'px';
+      input.style.height = Math.min(input.scrollHeight, 92) + 'px';
+      updateCharCounter();
       setBusSpeed(input.value.length > 0 ? 1.65 : 1);
     });
 
@@ -1453,10 +1742,18 @@
       chip.addEventListener('click', () => handleQuickPrompt(chip.dataset.quick, chip.dataset.prompt));
     });
 
+    toggleChipsBtn.addEventListener('click', () => {
+      const shown = coreSection.classList.toggle('show-chips');
+      toggleChipsBtn.classList.toggle('active', shown);
+      setTimeout(buildArchitecture, 320);
+    });
+
     clearBtn.addEventListener('click', () => {
-      messagesEl.innerHTML = '';
+      messagesEl.replaceChildren();
+      sessionMsgCount = 0;
       chatCore.classList.remove('has-messages');
-      coreSection.classList.remove('chat-active');
+      coreSection.classList.remove('chat-active', 'show-chips');
+      toggleChipsBtn.classList.remove('active');
       setTimeout(buildArchitecture, 360);
     });
 
