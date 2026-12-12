@@ -93,7 +93,10 @@ Bu dosya, **sefacan.tr** projesi üzerinde çalışan yapay zeka ajanları için
 ```text
 c:\Apps\sefacan.tr\
 ├── AGENTS.md                   # Yapay zeka ajanları için proje & tasarım kuralları (bu dosya)
-├── index.html                  # Ana arayüz (minimalist tasarım + güvenlik katmanı + hazır yanıtlar + /api/chat bağlantısı)
+├── README.md                   # İnsanlar/ziyaretçiler için proje tanıtımı ve kurulum rehberi
+├── index.html                  # Ana arayüz (tasarım + SEO/OG + güvenlik + hazır yanıtlar + /api/chat)
+├── favicon.svg                 # Monokrom işlemci + elektrik mavisi LED SVG favicon
+├── robots.txt                  # Arama motoru yönlendirme kuralları
 ├── _headers                    # Cloudflare Pages HTTP güvenlik başlıkları
 ├── functions/
 │   └── api/
@@ -104,7 +107,7 @@ c:\Apps\sefacan.tr\
 │   └── motherboard-city.jpg    # Monokrom anakart makro arka plan görseli
 ├── backups/
 │   └── index-v1.html           # Eski sohbet kutusu boyutu yedeği
-└── .gitignore                  # .env, node_modules vb. gizli/geçici dosya filtreleri
+└── .gitignore                  # .env, .dev.vars, node_modules vb. gizli/geçici dosya filtreleri
 ```
 
 ---
