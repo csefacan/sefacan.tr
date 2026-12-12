@@ -67,8 +67,8 @@ Bu dosya, **sefacan.tr** projesi üzerinde çalışan yapay zeka ajanları için
 - Bilmediği veya kapsam dışı konularda halüsinasyon üretmeden nazikçe `mail@sefacan.tr` / iletişim kanallarına yönlendirecektir.
 
 ### Backend / Serverless Katmanı (Uygulandı)
-- API anahtarları ve kişisel ajan profili **kesinlikle frontend/public kodda bulunmaz**; Cloudflare Pages ortam değişkenlerinde (`GEMINI_API_KEY` ve `AGENT_PROFILE` secret) saklanır.
-- Cloudflare Pages Functions (`functions/api/chat.js`) üzerinden Google Gemini API (`gemini-3.5-flash-lite`) ile haberleşir.
+- API anahtarları ve kişisel ajan profili **kesinlikle frontend/public kodda bulunmaz**; Cloudflare Workers ortam değişkenlerinde (`GEMINI_API_KEY` ve `AGENT_PROFILE` secret) saklanır.
+- Cloudflare Workers + Static Assets (`wrangler.jsonc` & `src/worker.js`) üzerinden statik dosyaları yalnızca `public/` klasöründen sunar ve `/api/chat` isteklerini Google Gemini API (`gemini-3.5-flash-lite`) ile işler.
 
 ---
 
@@ -94,20 +94,20 @@ Bu dosya, **sefacan.tr** projesi üzerinde çalışan yapay zeka ajanları için
 c:\Apps\sefacan.tr\
 ├── AGENTS.md                   # Yapay zeka ajanları için proje & tasarım kuralları (bu dosya)
 ├── README.md                   # İnsanlar/ziyaretçiler için proje tanıtımı ve kurulum rehberi
-├── index.html                  # Ana arayüz (tasarım + SEO/OG + güvenlik + hazır yanıtlar + /api/chat)
-├── favicon.svg                 # Monokrom işlemci + elektrik mavisi LED SVG favicon
-├── robots.txt                  # Arama motoru yönlendirme kuralları
-├── _headers                    # Cloudflare Pages HTTP güvenlik başlıkları
-├── functions/
-│   └── api/
-│       └── chat.js             # Cloudflare Pages Function (Gemini 3.5 Flash-Lite proxy + rate limit + CORS)
-├── knowledge/
-│   └── sefa-profile.md         # Yapay zeka ajanının kişisel bilgi bankası referansı ve system prompt
-├── assets/
-│   └── motherboard-city.jpg    # Monokrom anakart makro arka plan görseli
+├── wrangler.jsonc              # Cloudflare Workers + Static Assets yapılandırması
+├── src/
+│   └── worker.js               # Cloudflare Worker (Static Assets + /api/chat Gemini proxy + güvenlik)
+├── public/                     # Yalnızca canlıda yayınlanan statik dosyalar
+│   ├── index.html              # Ana arayüz (tasarım + SEO/OG + güvenlik + hazır yanıtlar + /api/chat)
+│   ├── favicon.svg             # Minimalist logo SVG favicon
+│   ├── robots.txt              # Arama motoru yönlendirme kuralları
+│   ├── _headers                # HTTP güvenlik başlıkları (HSTS, CSP, X-Frame-Options)
+│   └── assets/
+│       └── motherboard-city.jpg # Monokrom anakart makro arka plan görseli
 ├── backups/
-│   └── index-v1.html           # Eski sohbet kutusu boyutu yedeği
-└── .gitignore                  # .env, .dev.vars, node_modules vb. gizli/geçici dosya filtreleri
+│   └── index-v1.html           # Eski sohbet kutusu boyutu yedeği (yayınlanmaz)
+├── .dev.vars.example           # Lokal geliştirme ortam değişkenleri şablonu
+└── .gitignore                  # .env, .dev.vars, knowledge/, .wrangler/ filtreleri
 ```
 
 ---

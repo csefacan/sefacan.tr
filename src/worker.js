@@ -1,8 +1,7 @@
 /**
- * Cloudflare Pages Function — POST /api/chat
- * sefacan.tr Kişisel Yapay Zeka Ajanı (Google Gemini API Proxy)
+ * Cloudflare Worker — sefacan.tr (Static Assets + POST /api/chat)
  *
- * Gerekli Ortam Değişkenleri (Cloudflare Pages -> Settings -> Variables and Secrets -> Secret
+ * Gerekli Ortam Değişkenleri (Cloudflare Workers -> Settings -> Variables and Secrets -> Secret
  * veya lokal test için proje kökündeki `.dev.vars` dosyası):
  *   GEMINI_API_KEY : Google AI Studio API anahtarı
  *   AGENT_PROFILE  : Ajanın sizi tanıtacağı kişisel bilgi bankası (biyografi, eğitim, deneyim,
@@ -25,7 +24,7 @@ const LIMITS = Object.freeze({
   RATE_MAX_PER_WINDOW: 12
 });
 
-// Isolate içi hızlı rate-limit haritası (ek katman olarak Cloudflare WAF Rate Limiting de önerilir)
+// Isolate içi hızlı rate-limit haritası (ek katman olarak Cloudflare WAF Rate Limiting önerilir)
 const ipBuckets = new Map();
 
 function buildSystemInstruction(profileText) {
@@ -49,7 +48,7 @@ function isAllowedOrigin(candidateUrl, requestUrl) {
     const candidate = new URL(candidateUrl);
     const self = new URL(requestUrl);
 
-    // 1. Her zaman mevcut deploy'un kendi origin'ine izin ver (sefacan.tr, kendi preview .pages.dev veya lokal test)
+    // 1. Mevcut deploy'un kendi origin'ine izin ver (sefacan.tr, kendi .workers.dev veya lokal test)
     if (candidate.origin === self.origin) return true;
 
     // 2. Lokal geliştirme ortamında localhost <-> 127.0.0.1 aynı port eşleşmesine izin ver
@@ -109,7 +108,6 @@ function checkRateLimit(ip) {
 
   if (!entry || now > entry.resetAt) {
     ipBuckets.set(key, { count: 1, resetAt: now + LIMITS.RATE_WINDOW_MS });
-    // Bellek şişmesini önlemek için eski kayıtları temizle
     if (ipBuckets.size > 500) {
       for (const [k, v] of ipBuckets.entries()) {
         if (now > v.resetAt) ipBuckets.delete(k);
@@ -126,16 +124,15 @@ function checkRateLimit(ip) {
   return { allowed: true };
 }
 
-export async function onRequestOptions(context) {
-  const origin = context.request.headers.get('Origin') || '';
-  if (!isAllowedOrigin(origin, context.request.url)) {
+async function handleChatOptions(request) {
+  const origin = request.headers.get('Origin') || '';
+  if (!isAllowedOrigin(origin, request.url)) {
     return new Response(null, { status: 403 });
   }
-  return new Response(null, { status: 204, headers: corsHeaders(origin, context.request.url) });
+  return new Response(null, { status: 204, headers: corsHeaders(origin, request.url) });
 }
 
-export async function onRequestPost(context) {
-  const { request, env } = context;
+async function handleChatPost(request, env) {
   const origin = request.headers.get('Origin') || '';
   const headers = corsHeaders(origin, request.url);
 
@@ -246,7 +243,7 @@ export async function onRequestPost(context) {
 
     if (!geminiRes.ok) {
       const errText = await geminiRes.text().catch(() => '');
-      console.error('Gemini API error:', geminiRes.status, errText.slice(0, 400));
+      console.error(JSON.stringify({ event: 'gemini_api_error', status: geminiRes.status, detail: errText.slice(0, 300) }));
       return new Response(
         JSON.stringify({ error: 'Ajan şu an yanıt üretemiyor. Lütfen biraz sonra tekrar dene.' }),
         { status: 502, headers }
@@ -267,10 +264,29 @@ export async function onRequestPost(context) {
     }
 
     return new Response(JSON.stringify({ reply }), { status: 200, headers });
-  } catch {
+  } catch (err) {
+    console.error(JSON.stringify({ event: 'gemini_fetch_exception', message: String(err?.message || err) }));
     return new Response(
       JSON.stringify({ error: 'Bağlantı hatası oluştu. Lütfen tekrar dene.' }),
       { status: 500, headers }
     );
   }
 }
+
+export default {
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+
+    if (pathname === '/api/chat') {
+      if (request.method === 'OPTIONS') return handleChatOptions(request);
+      if (request.method === 'POST') return handleChatPost(request, env);
+      return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
+        status: 405,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', Allow: 'POST, OPTIONS' }
+      });
+    }
+
+    // Statik dosyalar yalnızca public/ klasöründen sunulur (AGENTS.md, backups/, knowledge/ asla yayınlanmaz)
+    return env.ASSETS.fetch(request);
+  }
+};

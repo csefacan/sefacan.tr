@@ -11,10 +11,10 @@
   - Sunucu tarafında (`functions/api/chat.js`) `x-goog-api-key` secret izolasyonu, Origin/CORS kısıtlaması, IP bazlı rate limiting, girdi temizliği, prompt injection koruması ve HTTP güvenlik başlıkları (`_headers`).
 
 ## Teknoloji Yığını
-- **Frontend:** Saf HTML5, CSS3, Vanilla JavaScript & Dinamik SVG (sıfır harici framework/bağımlılık)
-- **Backend / Edge:** Cloudflare Pages Functions (`functions/api/chat.js`)
+- **Frontend:** Saf HTML5, CSS3, Vanilla JavaScript & Dinamik SVG (`public/`, sıfır harici framework/bağımlılık)
+- **Backend / Edge:** Cloudflare Workers + Static Assets (`src/worker.js` & `wrangler.jsonc`)
 - **Yapay Zeka:** Google Gemini API (`gemini-3.5-flash-lite`)
-- **Hosting & DNS:** Cloudflare Pages
+- **Hosting & DNS:** Cloudflare Workers
 
 ## Lokal Geliştirme ve Test
 1. `.dev.vars.example` dosyasını `.dev.vars` olarak kopyalayın (Git tarafından yok sayılır) ve kendi değerlerinizi girin:
@@ -22,16 +22,16 @@
    GEMINI_API_KEY=your_google_ai_studio_api_key
    AGENT_PROFILE="Ad Soyad, eğitim, deneyim, projeler ve teknik yetkinlik bilgilerinizi buraya yazın..."
    ```
-2. Cloudflare Pages lokal sunucusunu başlatın:
+2. Cloudflare Workers lokal sunucusunu başlatın:
    ```bash
-   npx wrangler pages dev . --port 8788
+   npx wrangler dev --port 8788
    ```
 3. Tarayıcıda `http://localhost:8788` adresini açın.
 
-## Canlı Yayın (Cloudflare Pages)
-- **Build command:** *(boş)*
-- **Build output directory:** `/`
-- **Environment variables (Secret):**
+## Canlı Yayın (Cloudflare Workers)
+- **Deploy command:** `npx wrangler deploy`
+- **Static Assets:** `./public` (yalnızca herkese açık dosyalar yayınlanır)
+- **Variables and Secrets (Secret):**
   - `GEMINI_API_KEY` — Google AI Studio API anahtarı
   - `AGENT_PROFILE` — Ajanın sizi tanıtacağı kişisel bilgi bankası metni (Public repoda gizli tutulur)
   - `GEMINI_MODEL` *(opsiyonel)* — Varsayılan `gemini-3.5-flash-lite`
