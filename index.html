@@ -42,12 +42,36 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      background: radial-gradient(ellipse at 50% 45%, var(--bg-rad), var(--bg) 72%);
+      background: #000000;
       color: var(--ink);
       font-family: var(--body);
       overflow-x: hidden;
       position: relative;
       -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= MOTHERBOARD CITYSCAPE BACKDROP ================= */
+    .city-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: url('assets/motherboard-city.jpg?v=2') center 46% / cover no-repeat;
+      opacity: 0.34;
+      filter: grayscale(100%) contrast(1.08) brightness(0.98);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.84) 55%, rgba(0, 0, 0, 0.52) 84%, rgba(0, 0, 0, 0.22) 100%);
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.84) 55%, rgba(0, 0, 0, 0.52) 84%, rgba(0, 0, 0, 0.22) 100%);
+    }
+
+    .city-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.055) 0%, transparent 48%),
+        radial-gradient(ellipse at 50% 48%, rgba(0, 0, 0, 0.44) 0%, rgba(0, 0, 0, 0.14) 48%, rgba(0, 0, 0, 0.55) 100%),
+        linear-gradient(180deg, transparent 68%, rgba(0, 0, 0, 0.62) 100%);
     }
 
     a:focus-visible, button:focus-visible, textarea:focus-visible {
@@ -61,7 +85,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 0;
+      z-index: 1;
       pointer-events: none;
     }
 
@@ -936,6 +960,10 @@
   </style>
 </head>
 <body>
+  <!-- SUBTLE MOTHERBOARD CITYSCAPE BACKDROP (top-lit, fading to pitch black) -->
+  <div class="city-backdrop" aria-hidden="true"></div>
+  <div class="city-vignette" aria-hidden="true"></div>
+
   <!-- DETAILED CPU ARCHITECTURE & BLUE DATA BUS LAYER -->
   <svg id="cpu-canvas" aria-hidden="true"></svg>
 
