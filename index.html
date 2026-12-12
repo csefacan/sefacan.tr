@@ -981,13 +981,13 @@
           </svg>
           <span class="lb">E-posta</span>
         </a>
-        <a class="btn ic btn-linkedin" href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+        <a class="btn ic btn-linkedin" href="https://www.linkedin.com/in/csefacan/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
           <svg class="brand-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
           </svg>
           <span class="lb">LinkedIn</span>
         </a>
-        <a class="btn ic btn-github" href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <a class="btn ic btn-github" href="https://github.com/csefacan" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
           <svg class="brand-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
           </svg>
@@ -1378,94 +1378,162 @@
     const drawerBody = document.getElementById('drawer-body');
     const drawerClose = document.getElementById('drawer-close');
 
+    // Güvenli DOM oluşturucu (AGENTS.md: sıfır innerHTML kuralı)
+    function dom(tag, attrs = {}, children = []) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === 'className') node.className = v;
+        else if (k === 'text') node.textContent = v;
+        else node.setAttribute(k, v);
+      }
+      children.forEach((child) => {
+        if (typeof child === 'string') node.appendChild(document.createTextNode(child));
+        else if (child) node.appendChild(child);
+      });
+      return node;
+    }
+
+    function renderTextSection(label, paragraphs) {
+      return dom('div', {}, [
+        dom('div', { className: 'drawer-section-label', text: label }),
+        ...paragraphs.map((p) => dom('p', { className: 'drawer-p', text: p }))
+      ]);
+    }
+
+    function renderTagSection(label, tags) {
+      return dom('div', {}, [
+        dom('div', { className: 'drawer-section-label', text: label }),
+        dom('div', { className: 'tag-list' }, tags.map((t) => dom('span', { className: 'tag', text: t })))
+      ]);
+    }
+
+    function renderCardItem({ title, desc, meta, tags, ask }) {
+      const children = [dom('h4', { text: title })];
+      if (meta) children.push(dom('p', { text: meta }));
+      if (desc) children.push(dom('p', { text: desc }));
+      if (tags && tags.length) {
+        children.push(dom('div', { className: 'tag-list' }, tags.map((t) => dom('span', { className: 'tag', text: t }))));
+      }
+      if (ask) {
+        const btn = dom('button', { type: 'button', className: 'ask-from-drawer', text: '→ Ajana bu konuyu sor' });
+        btn.addEventListener('click', () => handleUserMessage(ask));
+        children.push(btn);
+      }
+      return dom('div', { className: 'project-item' }, children);
+    }
+
     const PANELS = {
       about: {
-        title: 'Hakkımda',
-        badge: 'PROFİL',
-        html: `
-          <div>
-            <div class="drawer-section-label">Özet</div>
-            <p class="drawer-p">
-              Merhaba, ben <strong>Sefa Can</strong>. Yazılım geliştirme, sistem mimarisi ve yapay zeka tabanlı ürünler üzerine çalışıyorum.
-              Bu sitedeki yapay zeka ajanı, benimle ilgili merak edilenleri hızlı ve doğru şekilde yanıtlamak için tasarlandı.
-            </p>
-          </div>
-          <div>
-            <div class="drawer-section-label">Odak Alanları</div>
-            <div class="tag-list">
-              <span class="tag">Full-Stack Geliştirme</span>
-              <span class="tag">Yapay Zeka Ajanları</span>
-              <span class="tag">Sistem Mimarisi</span>
-              <span class="tag">Modern Web UI</span>
-            </div>
-          </div>
-          <div>
-            <div class="drawer-section-label">Not</div>
-            <p class="drawer-p">
-              Buradaki içerikler örnek taslak verileridir. Kişisel bilgi bankanı hazırladığımızda hem bu panel hem de yapay zeka ajanı gerçek bilgilerinle beslenecek.
-            </p>
-          </div>
-        `
+        title: 'Sefa Can Çelik',
+        badge: 'ÖZGEÇMİŞ',
+        render: () => [
+          renderTextSection('Özet', [
+            'Network Systems & Backend Engineer. Yönetim Bilişim Sistemleri (lisans) ve Bilgisayar Mühendisliği (yan dal) öğrencisi olarak Linux, Docker, güvenli VPN tünelleri (WireGuard, VLESS), DNS/mail sunucuları ve Python tabanlı otomasyon sistemleri üzerine çalışıyorum.'
+          ]),
+          renderTextSection('Eğitim', [
+            'Düzce Üniversitesi — Yönetim Bilişim Sistemleri (Lisans, Eyl 2023 – Haz 2027 · 3.56+ GNO)',
+            'Düzce Üniversitesi — Bilgisayar Mühendisliği (Yan Dal, Oca 2025 – Mar 2027 · 3.01+ GNO)',
+            'Neumann János Egyetem, Macaristan — Computer Science Engineering (Erasmus+, Eyl 2025 – Şub 2026)'
+          ]),
+          renderCardItem({
+            title: 'Data Analyst (Stajyer) — Düzce Üniversitesi',
+            meta: 'Haziran 2026 – Temmuz 2026 · Düzce',
+            desc: 'Öğretmen değerlendirme anketlerini Python (Pandas, NumPy) ile işleyerek performans skorlarını hesapladı, analiz etti ve görselleştirdi.',
+            tags: ['Python', 'Pandas', 'NumPy', 'Data Analysis']
+          }),
+          renderTagSection('Uzmanlık & İlgi Alanları', [
+            'Linux System Admin', 'Network Engineering', 'Backend Development',
+            'C# .NET', 'Python', 'Docker', 'WireGuard & VLESS',
+            'Cloud & DevOps', 'Cybersecurity', 'Data Analysis', 'Task Automation'
+          ]),
+          renderTextSection('Sertifikalar & Diller', [
+            'CISCO Networking Basics · CISCO Introduction to Cybersecurity · BTK Akademi OOP · BTK Akademi Azure DevOps · 10. Ulusal YBS Konferansı',
+            'Diller: Türkçe (Ana dil), İngilizce (Profesyonel / B2). Akademik referans mektupları talep üzerine paylaşılabilir.'
+          ])
+        ]
       },
       projects: {
         title: 'Projeler & Portföy',
-        badge: 'PORTFÖY',
-        html: `
-          <div class="project-item">
-            <h4>sefacan.tr — Kişisel AI Ajanı</h4>
-            <p>Ziyaretçilerin ve işverenlerin Sefa Can hakkında doğrudan soru sorabildiği, işlemci mimarisi temalı etkileşimli portföy.</p>
-            <div class="tag-list">
-              <span class="tag">AI Agent</span><span class="tag">CPU Architecture UI</span><span class="tag">Minimalist</span>
-            </div>
-            <button class="ask-from-drawer" data-ask="sefacan.tr projesinin teknik detayları neler?">→ Ajana bu projeyi sor</button>
-          </div>
-          <div class="project-item">
-            <h4>kh.sefacan.tr — Kişisel Blog</h4>
-            <p>Teknoloji, yazılım mimarisi ve kişisel notların paylaşıldığı yayın alanı.</p>
-            <div class="tag-list">
-              <span class="tag">Blog</span><span class="tag">Yazılar</span>
-            </div>
-            <button class="ask-from-drawer" data-ask="Sefa blogunda hangi konularda yazıyor?">→ Ajana blogu sor</button>
-          </div>
-        `
+        badge: '6 PROJE',
+        render: () => [
+          renderCardItem({
+            title: 'Self-Hosted Lab & Network Infrastructure',
+            desc: 'Linux ve Docker üzerinde kendi ev laboratuvarı altyapısını kurdu; WireGuard/VLESS VPN tünelleri, merkezi dokümantasyon ve KernelSU/Magisk ile özelleştirilmiş düşük güç tüketimli Android servisleri entegre etti.',
+            tags: ['Linux', 'Docker', 'CasaOS', 'WireGuard', 'VLESS', 'KernelSU & Magisk'],
+            ask: 'Self-Hosted Lab ve ağ altyapısı projesinin detaylarını anlatır mısın?'
+          }),
+          renderCardItem({
+            title: 'Notion-Integrated Documentation Platform (kh.sefacan.tr)',
+            desc: 'Notion API ile senkronize çalışan kişisel bilgi tabanı; yapılandırılmış Notion notlarını otomatik olarak hızlı ve gezilebilir statik dokümantasyon sitesine dönüştürür.',
+            tags: ['Notion API', 'Markdown', 'Static Site Generation', 'Web'],
+            ask: 'Notion entegreli dokümantasyon platformu nasıl çalışıyor?'
+          }),
+          renderCardItem({
+            title: 'YTLight — Windows Native YouTube Music Player',
+            desc: 'Tarayıcı yükü olmadan minimum sistem kaynağı tüketen, özel oynatma kontrollü ve API entegrasyonlu hafif yerel Windows YouTube Music masaüstü uygulaması.',
+            tags: ['C#', '.NET', 'REST API', 'Desktop App'],
+            ask: 'YTLight Windows uygulamasını nasıl geliştirdi?'
+          }),
+          renderCardItem({
+            title: 'RFID-Based Smart Attendance & ERP System',
+            desc: 'Arduino ve RFID (RC522) donanımıyla çalışan otomatik IoT devam takip sistemi; gerçek zamanlı giriş-çıkış kayıtlarını backend veritabanı ve ERP modülüyle senkronize eder.',
+            tags: ['Arduino', 'C/C++', 'RFID RC522', 'Python', 'REST API'],
+            ask: 'RFID tabanlı yoklama ve ERP sistemi projesini anlatır mısın?'
+          }),
+          renderCardItem({
+            title: 'Trendyol E-Commerce Sentiment Analysis',
+            desc: 'Trendyol ürün yorumlarını çeken Python web kazıyıcı ve NLTK/NLP tabanlı duygu analizi aracı; müşteri memnuniyetini ölçüp aksiyon alınabilir geri bildirimler çıkarır.',
+            tags: ['Python', 'BeautifulSoup', 'Pandas', 'NLTK / NLP'],
+            ask: 'Trendyol duygu analizi projesinde hangi yöntemleri kullandı?'
+          }),
+          renderCardItem({
+            title: 'Monero (XMR) Home Mining Profitability Analyzer',
+            desc: 'Ev donanımında Monero CPU madenciliğinin maliyet etkinliğini canlı kripto piyasa API verileri ve yerel elektrik tarifeleriyle hesaplayıp görselleştiren analiz aracı.',
+            tags: ['Python', 'REST APIs', 'Data Analytics'],
+            ask: 'Monero madencilik kârlılık analiz aracı nasıl çalışıyor?'
+          })
+        ]
       },
       contact: {
         title: 'İletişim',
         badge: 'KANALLAR',
-        html: `
-          <div>
-            <div class="drawer-section-label">Doğrudan Ulaşım</div>
-            <p class="drawer-p">İş fırsatları, proje iş birlikleri veya teknik sohbetler için aşağıdaki kanallardan ulaşabilirsin.</p>
-          </div>
-          <div class="project-item">
-            <h4>E-posta</h4>
-            <p>mail@sefacan.tr</p>
-          </div>
-          <div class="project-item">
-            <h4>LinkedIn & GitHub</h4>
-            <p>Üst menüdeki LinkedIn ve GitHub butonlarından profillerime doğrudan geçebilirsin.</p>
-          </div>
-        `
+        render: () => [
+          renderTextSection('Doğrudan Ulaşım', [
+            'İş fırsatları, staj, teknik projeler veya referans mektupları için doğrudan e-posta üzerinden ulaşabilirsin.'
+          ]),
+          renderCardItem({ title: 'E-posta', desc: 'mail@sefacan.tr' }),
+          renderCardItem({ title: 'Bilgi Tabanı & Blog', desc: 'kh.sefacan.tr' }),
+          renderCardItem({ title: 'LinkedIn', desc: 'linkedin.com/in/csefacan' }),
+          renderCardItem({ title: 'GitHub', desc: 'github.com/csefacan' })
+        ]
       },
       privacy: {
         title: 'Gizlilik ve KVKK',
         badge: 'YASAL',
-        html: `<p class="drawer-p">Bu sitede yapay zeka ajanına yazdığınız sorular yalnızca yanıt üretmek amacıyla işlenir. Kişisel verileriniz izniniz olmadan üçüncü taraflarla paylaşılmaz.</p>`
+        render: () => [
+          dom('p', { className: 'drawer-p', text: 'Bu sitede yapay zeka ajanına yazdığınız sorular yalnızca yanıt üretmek amacıyla işlenir. Kişisel verileriniz izniniz olmadan üçüncü taraflarla paylaşılmaz.' })
+        ]
       },
       cookies: {
         title: 'Çerez Tercihleri',
         badge: 'TERCİHLER',
-        html: `<p class="drawer-p">sefacan.tr yalnızca sitenin temel işlevselliği için gerekli minimum teknik depolamayı kullanır; reklam veya takip çerezi kullanmaz.</p>`
+        render: () => [
+          dom('p', { className: 'drawer-p', text: 'sefacan.tr yalnızca sitenin temel işlevselliği için gerekli minimum teknik depolamayı kullanır; reklam veya takip çerezi kullanmaz.' })
+        ]
       },
       accessibility: {
         title: 'Erişilebilirlik',
         badge: 'A11Y',
-        html: `<p class="drawer-p">Site klavye ile gezinme, ekran okuyucu etiketleri ve azaltılmış hareket (prefers-reduced-motion) tercihlerini destekleyecek şekilde tasarlanmıştır.</p>`
+        render: () => [
+          dom('p', { className: 'drawer-p', text: 'Site klavye ile gezinme, ekran okuyucu etiketleri ve azaltılmış hareket (prefers-reduced-motion) tercihlerini destekleyecek şekilde tasarlanmıştır.' })
+        ]
       },
       'ai-notice': {
         title: 'Yapay Zeka Bildirimi',
         badge: 'AI',
-        html: `<p class="drawer-p">Bu sitedeki sohbet yanıtları Sefa Can hakkında hazırlanmış bilgi bankasından beslenen bir yapay zeka modeli tarafından üretilir. Önemli kararlar veya resmi süreçler için doğrudan e-posta ile teyit alabilirsiniz.</p>`
+        render: () => [
+          dom('p', { className: 'drawer-p', text: 'Bu sitedeki sohbet yanıtları Sefa Can Çelik hakkında hazırlanmış bilgi bankasından beslenen bir yapay zeka modeli tarafından üretilir. Önemli kararlar veya resmi süreçler için mail@sefacan.tr üzerinden teyit alabilirsiniz.' })
+        ]
       }
     };
 
@@ -1477,7 +1545,7 @@
       activePanelKey = key;
       drawerTitle.textContent = data.title;
       drawerBadge.textContent = data.badge;
-      drawerBody.innerHTML = data.html;
+      drawerBody.replaceChildren(...data.render());
 
       drawer.classList.add('open');
       drawer.setAttribute('aria-hidden', 'false');
@@ -1492,10 +1560,6 @@
       if (key === 'projects') flashUnits(['nvme', 'ram'], 1300);
       if (key === 'about') flashUnits(['cache', 'ctrl'], 1300);
       if (key === 'contact') flashUnits(['ctrl', 'alu'], 1300);
-
-      drawerBody.querySelectorAll('.ask-from-drawer').forEach((btn) => {
-        btn.addEventListener('click', () => handleUserMessage(btn.dataset.ask));
-      });
     }
 
     function closePanel() {
@@ -1641,31 +1705,31 @@
     const QUICK_ANSWERS = {
       resume: {
         units: ['cache', 'ctrl'],
-        text: 'Sefa Can; yazılım geliştirme, sistem mimarisi ve yapay zeka tabanlı ürünler üzerine çalışan bir geliştirici. Detaylı profil özetini sağ panelde inceleyebilir veya spesifik bir deneyimini bana sorabilirsin.',
+        text: 'Sefa Can Çelik; Network Systems & Backend Engineer odaklı çalışan, Düzce Üniversitesi Yönetim Bilişim Sistemleri (3.56+ GNO) ve Bilgisayar Mühendisliği yan dal (3.01+ GNO) öğrencisi. Macaristan’da (Neumann János Üniversitesi) Erasmus+ ile Bilgisayar Bilimleri Mühendisliği eğitimi aldı ve Düzce Üniversitesi’nde Python (Pandas, NumPy) tabanlı Data Analyst stajı yaptı. Bölüm başkanı ve hocalarından referans mektupları talep üzerine paylaşılabilir.',
         cards: [
-          { title: 'Hakkımda & Özet', desc: 'Profil ve odak alanlarını sağ panelde aç.', action: 'Sağ panelde aç →', panel: 'about' }
+          { title: 'Tam Özgeçmiş & Eğitim', desc: 'Eğitim, deneyim ve sertifikaları sağ panelde incele.', action: 'Sağ panelde aç →', panel: 'about' }
         ]
       },
       projects: {
         units: ['nvme', 'ram'],
-        text: 'Sefa Can’ın öne çıkan çalışmalarından bazılarını aşağıda özetledim. Detaylarını sohbeti kaybetmeden sağ panelde de inceleyebilirsin:',
+        text: 'Öne çıkan 6 projesi bulunuyor: Self-Hosted Lab & VPN Altyapısı (Linux/Docker/WireGuard/VLESS), Notion API tabanlı dokümantasyon platformu (kh.sefacan.tr), C# .NET ile Windows yerel YouTube Music oynatıcısı (YTLight), Arduino + RFID tabanlı ERP yoklama sistemi, Trendyol NLP duygu analizi ve Monero madencilik kârlılık analiz aracı.',
         cards: [
-          { title: 'sefacan.tr AI Ajanı', desc: 'İşlemci mimarisi temalı kişisel yapay zeka portföyü.', action: 'Sağ panelde aç →', panel: 'projects' },
-          { title: 'kh.sefacan.tr Blog', desc: 'Yazılım ve teknoloji notlarının yer aldığı blog.', action: 'Bloga git ↗', href: 'https://kh.sefacan.tr' }
+          { title: 'Tüm 6 Projeyi Gör', desc: 'Teknik detaylar ve kullanılan teknolojiler.', action: 'Sağ panelde aç →', panel: 'projects' },
+          { title: 'kh.sefacan.tr', desc: 'Notion API ile senkronize teknik bilgi tabanı.', action: 'Siteye git ↗', href: 'https://kh.sefacan.tr' }
         ]
       },
       skills: {
         units: ['alu', 'cache'],
-        text: 'Modern web geliştirme, yapay zeka ajanları ve ölçeklenebilir sistem mimarileri üzerine çalışıyor. Kişisel bilgi bankası doldurulduğunda tüm teknoloji yığını burada hazır olarak sunulacak.',
+        text: 'Sistem & Ağ: Linux sunucu yönetimi, DNS/mail sunucuları, WireGuard & VLESS VPN, Docker, CasaOS. Yazılım & Veri: C# / .NET, Python (Pandas, NumPy, BeautifulSoup, NLTK), C/C++, REST API ve cronjob otomasyonu. Ayrıca CISCO (Networking Basics, Cybersecurity) ve BTK Akademi (Azure DevOps, OOP) sertifikalarına sahip; İngilizce seviyesi B2 (profesyonel).',
         cards: [
-          { title: 'Odak Alanları', desc: 'Teknik yetkinlik özetini sağ panelde görüntüle.', action: 'Paneli aç →', panel: 'about' }
+          { title: 'Yetkinlikler & Sertifikalar', desc: 'Tüm teknik alanları sağ panelde görüntüle.', action: 'Sağ panelde aç →', panel: 'about' }
         ]
       },
       contact: {
         units: ['ctrl', 'ram'],
-        text: 'Sefa’ya üst menüdeki E-posta, LinkedIn veya GitHub butonlarından doğrudan ulaşabilirsin. İletişim bilgilerini sağ panelde de açabilirsin.',
+        text: 'Sefa Can Çelik’e doğrudan mail@sefacan.tr adresinden ya da üst menüdeki LinkedIn, GitHub ve Blog (kh.sefacan.tr) bağlantılarından ulaşabilirsin. Akademik referans mektupları da talep üzerine paylaşılabilir.',
         cards: [
-          { title: 'İletişim Kanalları', desc: 'E-posta ve sosyal bağlantılar.', action: 'Sağ panelde aç →', panel: 'contact' }
+          { title: 'İletişim Kanalları', desc: 'E-posta ve bağlantıları sağ panelde aç.', action: 'Sağ panelde aç →', panel: 'contact' }
         ]
       }
     };

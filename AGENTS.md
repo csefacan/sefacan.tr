@@ -93,7 +93,9 @@ Bu dosya, **sefacan.tr** projesi üzerinde çalışan yapay zeka ajanları için
 ```text
 c:\Apps\sefacan.tr\
 ├── AGENTS.md                   # Yapay zeka ajanları için proje & tasarım kuralları (bu dosya)
-├── index.html                  # Ana arayüz (tasarım prototipi + güvenlik katmanı)
+├── index.html                  # Ana arayüz (tasarım prototipi + güvenlik katmanı + hazır yanıtlar)
+├── knowledge/
+│   └── sefa-profile.md         # Yapay zeka ajanının besleneceği kişisel bilgi bankası ve system prompt
 ├── assets/
 │   └── motherboard-city.jpg    # Monokrom anakart makro arka plan görseli
 ├── backups/
@@ -105,6 +107,6 @@ c:\Apps\sefacan.tr\
 
 ## 6. Yol Haritası
 - [x] **Faz 1 — Tasarım & Arayüz Prototipi:** Minimalist siyah-gri tema, anakart arka planı, işlemci mimarisi SVG, elektrik mavisi veri akışı, 2x2 hızlı soru kartları, sağ drawer, footer ve istemci güvenliği.
-- [ ] **Faz 2 — Kişisel Bilgi Bankası:** Sefa Can'ın gerçek özgeçmiş, proje, yetkinlik ve iletişim verilerinin yapılandırılması (hazır hızlı soru yanıtları + ajan bilgi dosyası).
+- [x] **Faz 2 — Kişisel Bilgi Bankası:** Sefa Can Çelik'in gerçek özgeçmiş, eğitim, Erasmus+, deneyim, 6 proje, sertifika ve sosyal profil (`linkedin.com/in/csefacan`, `github.com/csefacan`) verileri `knowledge/sefa-profile.md`, 2x2 hazır hızlı soru yanıtları ve sağ panellere eklendi.
 - [ ] **Faz 3 — Yapay Zeka Backend Entegrasyonu:** Serverless API proxy, LLM bağlantısı, streaming yanıtlar, sunucu tarafı rate limiting ve prompt injection koruması.
 - [ ] **Faz 4 — Test ve Yayınlama:** Gerçek işveren/ziyaretçi senaryolarıyla test ve `sefacan.tr` alan adına dağıtım.
