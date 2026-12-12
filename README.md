@@ -17,9 +17,10 @@
 - **Hosting & DNS:** Cloudflare Pages
 
 ## Lokal Geliştirme ve Test
-1. Proje kök klasöründe `.dev.vars` dosyası oluşturun (Git tarafından yok sayılır):
+1. `.dev.vars.example` dosyasını `.dev.vars` olarak kopyalayın (Git tarafından yok sayılır) ve kendi değerlerinizi girin:
    ```env
    GEMINI_API_KEY=your_google_ai_studio_api_key
+   AGENT_PROFILE="Ad Soyad, eğitim, deneyim, projeler ve teknik yetkinlik bilgilerinizi buraya yazın..."
    ```
 2. Cloudflare Pages lokal sunucusunu başlatın:
    ```bash
@@ -30,7 +31,10 @@
 ## Canlı Yayın (Cloudflare Pages)
 - **Build command:** *(boş)*
 - **Build output directory:** `/`
-- **Environment variables (Secret):** `GEMINI_API_KEY` (opsiyonel: `GEMINI_MODEL`)
+- **Environment variables (Secret):**
+  - `GEMINI_API_KEY` — Google AI Studio API anahtarı
+  - `AGENT_PROFILE` — Ajanın sizi tanıtacağı kişisel bilgi bankası metni (Public repoda gizli tutulur)
+  - `GEMINI_MODEL` *(opsiyonel)* — Varsayılan `gemini-3.5-flash-lite`
 
 ## İletişim
 - **E-posta:** mail@sefacan.tr

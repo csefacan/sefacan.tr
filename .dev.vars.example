@@ -1,0 +1,8 @@
+# Lokal geliştirme için bu dosyayı `.dev.vars` olarak kopyalayıp değerleri doldurun.
+# Canlıda Cloudflare Pages -> Settings -> Variables and Secrets (Secret) alanına eklenir.
+
+GEMINI_API_KEY=your_google_ai_studio_api_key
+
+# Ajanın sizi tanıtacağı kişisel bilgi bankası (biyografi, eğitim, deneyim, projeler, yetkinlikler).
+# Tek satırda yazarken satır sonu için \n kullanabilirsiniz.
+AGENT_PROFILE="Ad Soyad: ...\nÜnvan: ...\nE-posta: ...\nÖzet: ...\nEğitim: ...\nProjeler: ...\nYetkinlikler: ..."

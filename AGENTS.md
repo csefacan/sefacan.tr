@@ -67,7 +67,7 @@ Bu dosya, **sefacan.tr** projesi üzerinde çalışan yapay zeka ajanları için
 - Bilmediği veya kapsam dışı konularda halüsinasyon üretmeden nazikçe `mail@sefacan.tr` / iletişim kanallarına yönlendirecektir.
 
 ### Backend / Serverless Katmanı (Uygulandı)
-- API anahtarları **kesinlikle frontend kodunda bulunmaz**; Cloudflare Pages ortam değişkeninde (`GEMINI_API_KEY` secret) saklanır.
+- API anahtarları ve kişisel ajan profili **kesinlikle frontend/public kodda bulunmaz**; Cloudflare Pages ortam değişkenlerinde (`GEMINI_API_KEY` ve `AGENT_PROFILE` secret) saklanır.
 - Cloudflare Pages Functions (`functions/api/chat.js`) üzerinden Google Gemini API (`gemini-3.5-flash-lite`) ile haberleşir.
 
 ---
