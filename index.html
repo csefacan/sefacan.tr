@@ -9,7 +9,7 @@
   <meta name="description" content="Sefa Can Çelik — Network Systems & Backend Engineer. Özgeçmişimi, projelerimi ve teknik yetkinliklerimi bilen kişisel yapay zeka ajanımla doğrudan sohbet edin." />
   <meta name="theme-color" content="#000000" />
   <link rel="canonical" href="https://sefacan.tr/" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
 
   <!-- OpenGraph & Social Preview -->
   <meta property="og:type" content="website" />
@@ -1182,7 +1182,7 @@
     function buildArchitecture() {
       const W = window.innerWidth;
       const H = window.innerHeight;
-      svg.innerHTML = '';
+      svg.replaceChildren();
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       pulseAnimations = [];
       unitElements = {};

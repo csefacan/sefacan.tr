@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 .dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.secret
 .wrangler/
 
 # Dependencies & builds
