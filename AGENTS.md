@@ -104,8 +104,6 @@ c:\Apps\sefacan.tr\
 │   ├── _headers                # HTTP güvenlik başlıkları (HSTS, CSP, X-Frame-Options)
 │   └── assets/
 │       └── motherboard-city.jpg # Monokrom anakart makro arka plan görseli
-├── backups/
-│   └── index-v1.html           # Eski sohbet kutusu boyutu yedeği (yayınlanmaz)
 ├── .dev.vars.example           # Lokal geliştirme ortam değişkenleri şablonu
 └── .gitignore                  # .env, .dev.vars, knowledge/, .wrangler/ filtreleri
 ```
